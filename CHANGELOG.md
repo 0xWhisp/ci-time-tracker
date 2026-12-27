@@ -30,6 +30,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Skipped jobs no longer subtract from the time at stake in recommendations:
+  in a re-run, GitHub reports them as completed hours before they started. On
+  pydantic, 296 such jobs added up to -158 hours.
 - Any action with a `cache` input counts as caching (graalvm/setup-graalvm
   with `cache: maven` on gson drew a recommendation to add a cache).
 - A response cut short (`IncompleteRead`) or a reset connection is retried
