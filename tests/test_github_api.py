@@ -192,6 +192,17 @@ class TestRunMapping:
         assert log.run_attempt == 2
         assert all(step.is_retry for step in log.steps)
 
+    def test_a_skipped_job_takes_no_time(self):
+        """Seen on pydantic's re-runs: completed 22 hours before it started."""
+        log = build_log_from_run(RUN, [{
+            "name": "deploy", "conclusion": "skipped", "steps": [],
+            "created_at": "2026-12-25T10:00:00Z",
+            "started_at": "2026-12-26T08:00:00Z",
+            "completed_at": "2026-12-25T10:00:00Z",
+        }])
+
+        assert log.metadata["jobs"][0]["duration_seconds"] == 0.0
+
     def test_missing_steps_yield_empty_log(self):
         """A run whose jobs have no steps yet maps to a log without steps."""
         log = build_log_from_run(RUN, [{"name": "build", "steps": []}])

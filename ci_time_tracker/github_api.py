@@ -581,13 +581,16 @@ def build_log_from_run(
         job_created = parse_api_timestamp(job.get("created_at"))
         job_started = parse_api_timestamp(job.get("started_at"))
         job_completed = parse_api_timestamp(job.get("completed_at"))
+        # A skipped job does not run. In a re-run GitHub reports it
+        # as started now but completed in the first attempt, hours earlier
+        skipped = job.get("conclusion") == "skipped"
 
         jobs_metadata.append({
             "name": job.get("name"),
             "conclusion": job.get("conclusion"),
             "runner": _runner_label(job),
             "queued_seconds": _elapsed_seconds(job_created, job_started),
-            "duration_seconds": _elapsed_seconds(job_started, job_completed),
+            "duration_seconds": 0.0 if skipped else _elapsed_seconds(job_started, job_completed),
         })
 
     return BuildLog(
